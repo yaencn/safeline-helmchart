@@ -36,8 +36,19 @@ spec:
       {{- end }}
       automountServiceAccountToken: {{ .Values.tengine.automountServiceAccountToken | default false }}
       terminationGracePeriodSeconds: 120
-      {{- if .Values.tengine.realIp.enabled }}
       initContainers:
+      - name: delete-lost-found-dir
+        image: {{ default .Values.global.image.registry .Values.tengine.image.registry }}/{{ .Values.tengine.image.repository }}{{ .Values.global.image.region }}:{{ default .Chart.AppVersion .Values.tengine.image.tag }}
+        imagePullPolicy: {{ .Values.imagePullPolicy }}
+        command:
+          - sh
+          - -c
+          - |-
+            rm -rf /etc/nginx/lost+found
+        volumeMounts:
+          - mountPath: /etc/nginx
+            name: nginx
+      {{- if .Values.tengine.realIp.enabled }}
       - name: write-real-ip-conf
         image: {{ default .Values.global.image.registry .Values.tengine.image.registry }}/{{ .Values.tengine.image.repository }}{{ .Values.global.image.region }}:{{ default .Chart.AppVersion .Values.tengine.image.tag }}
         imagePullPolicy: {{ .Values.imagePullPolicy }}
